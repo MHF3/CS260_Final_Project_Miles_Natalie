@@ -8,3 +8,8 @@ Natalie - 11/19 - 1 hr :
 - finish functions that convert features from cont to discrete
     (most of that code was taken from when I accidentally did it for lab 7 so it didn't take long to finalize)
 
+Miles - 11/27 - 3 hr :
+- formatting tweaks in file_setup
+- Added info gain calculations (mostly same as lab 6)
+- Created visualization of discrete features
+* Visualization is too crammed, currently unsure how to fix
