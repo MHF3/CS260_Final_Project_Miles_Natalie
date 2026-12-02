@@ -13,3 +13,7 @@ Miles - 11/27 - 3 hr :
 - Added info gain calculations (mostly same as lab 6)
 - Created visualization of discrete features
 * Visualization is too crammed, currently unsure how to fix
+
+Natalie - 12/2 - 1 hr :
+- created sklearn logistic regression on full train_partition
+    and printed accuracy+confusion matrix
