@@ -12,9 +12,5 @@ def main():
 
     Information_Gain.info_gain(train_partition)
     
-    X_train, y_train = Logistic_Regression.get_X_and_y_from_partition(train_partition)
-    sklearn_model = LogisticRegression(max_iter=1000)
-    sklearn_model.fit(X_train, y_train)
-    Logistic_Regression.print_confusion_matrix(sklearn_model, test_partition)
 
 if __name__ == '__main__': main()
