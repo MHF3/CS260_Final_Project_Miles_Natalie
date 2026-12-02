@@ -4,10 +4,7 @@ from sklearn.linear_model import LogisticRegression as LogisticRegression
 
 def main() :
     #put these into main.py when done
-    X_train, y_train = Logistic_Regression.get_X_and_y_from_partition(train_partition)
-    sklearn_model = LogisticRegression(max_iter=1000)
-    sklearn_model.fit(X_train, y_train)
-    Logistic_Regression.print_confusion_matrix(sklearn_model, test_partition)
+
   pass
   
   
@@ -96,7 +93,7 @@ def compute_confusion_matrix(sklearn_model, partition):
     
     matrix = np.zeros((2,2)) # 2 by 2 matrix
     
-    X_orig, y = sklearn_model.get_X_and_y_from_partition(partition)
+    X_orig, y = get_X_and_y_from_partition(partition)
         
     y_pred = sklearn_model.predict(X_orig) 
     
@@ -125,7 +122,7 @@ def compute_accuracy(sklearn_model, partition):
 
     num_correct = 0
     
-    X_orig, y = sklearn_model.get_X_and_y_from_partition(partition)
+    X_orig, y = get_X_and_y_from_partition(partition)
         
     y_pred = sklearn_model.predict(X_orig) 
     
@@ -141,6 +138,7 @@ def compute_accuracy(sklearn_model, partition):
 
     return num_correct, accuracy
 
-
+'''
 if __name__ == "__main__":
     main()
+    '''
