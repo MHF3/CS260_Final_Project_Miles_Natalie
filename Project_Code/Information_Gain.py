@@ -1,5 +1,8 @@
 """
-Contains functions ran in main that calculate the informatin gain, orders features accordingly, and creates an appropriate visualization.
+Contains functions ran in main that calculate the information gain for the
+discrete features, creates visualizations of the information gain, and sorts
+the original features based on the information gain of the discrete features
+both by highest max information gain and highest total information gain.
 Author : Miles Fagan
 Date :
 """
@@ -9,11 +12,11 @@ import matplotlib.pyplot as plt
 
 from file_setup import Partition, Example
 
-###########################################################################################################
+###############################################################################
 # METHODS FOR CALCULATING/VISUALIZING INFORMATION GAIN
-###########################################################################################################
+###############################################################################
 
-def info_gain(training_data : Partition) -> None:
+def info_gain(training_data : Partition) -> tuple[list[str], list[str]]:
     # Calculate the entropy as well as the conditional entropies for each
     # feature, as well as the information gain based on those entropies
     training_entropy = entropy(training_data.data)
@@ -21,16 +24,17 @@ def info_gain(training_data : Partition) -> None:
     info_gain = {feature: training_entropy - training_conditional_entropies[feature] for feature in training_data.F}
 
     # List the features in order of information gain
-    sorted_info_gain = sorted(info_gain, key = info_gain.__getitem__, reverse = True)
+    sorted_info_gain = sorted(info_gain, key=info_gain.__getitem__, reverse=True)
 
-    discrete_visualization(info_gain, sorted_info_gain)
+    # Make visualizations of the information gain and sort the max and total info gain in the process
+    return discrete_visualization_sorting(info_gain, sorted_info_gain)
 
 def entropy(examples : list[Example]) -> float:
-    '''
+    """
     Calculate the entropy of a dataset.
-    examples: given dataset
-    return: calculated entropy
-    '''
+    examples : given dataset
+    return : calculated entropy
+    """
     # Calculate the probability of each label
     total = 0.0
     label_probs : dict[int, float] = {}
@@ -49,12 +53,12 @@ def entropy(examples : list[Example]) -> float:
     return -entropy
 
 def conditional_entropy(examples : list[Example], feature : str) -> float:
-    '''
+    """
     Calculate the conditional entropy of a dataset for some feature.
-    examples: given dataset
-    feature: given feature
-    return: calculated conditional entropy
-    '''
+    examples : given dataset
+    feature : given feature
+    return : calculated conditional entropy
+    """
     # Calculate the probability of each value
     total = 0.0
     value_probs : dict[str, float] = {}
@@ -77,25 +81,97 @@ def conditional_entropy(examples : list[Example], feature : str) -> float:
     for value in value_probs: conditional_entropy += value_probs[value] * value_entropies[value]
     return conditional_entropy
 
-def discrete_visualization(info_gain : dict[str, float], sorted_features : list[str]) -> None:
-    plt.title('Information Gain of Converted Features')
-    plt.xlabel('Discrete Feature')
-    plt.ylabel('Information Gain')
+def discrete_visualization_sorting(info_gain : dict[str, float], sorted_features : list[str]) -> tuple[list[str], list[str]]:
+    """
+    Plot the information gain of the discrete features, both separated and stacked based on the original feature, and sort the orignal features by the maximum and total information gain of their respective discrete features.
+    info_gain : each discrete feature and its information gain
+    sorted_features : the discrete features ordered from most to least information gain
+    return : the original features ordered from highest to lowest maximum information gain and total information gain
+    """
+    # Label and size the separated plot
+    plt.figure(figsize=(1000, 500))
+    plt.title("Information Gain of Converted Features")
+    plt.xlabel("Discrete Feature")
+    plt.ylabel("Information Gain")
 
-    feature_labeling = {'ph': ['ph', 'red'], 'Ha': ['Hardness', 'orange'], 'So': ['Solids', 'yellow'], 'Ch': ['Chloramines', 'green'], 'Su': ['Sulfate', 'blue'], 'Co': ['Conductivity', 'indigo'], 'Or': ['Organic Carbon', 'violet'], 'Tr': ['Trihalomethanes', 'magenta'], 'Tu': ['Turbidity', 'cyan']}
-
+    # Set up the data and associated labels/colors for the separated plot
     x_data : list[str] = []
     y_data : list[float] = []
-    bar_labels : list[str] = []
+    feature_colors = {"pH": "red", "Hardness": "orange", "Solids": "yellow", "Chloramines": "green", "Sulfate": "blue", "Conductivity": "indigo", "Organic Carbon": "violet", "Trihalomethanes": "magenta", "Turbidity": "cyan"}
     bar_colors : list[str] = []
+    color_labels : list[str] = []
+
+    # Keep track of values per original feature for later plotting
+    feature_values : dict[str, list[float]] = {"pH": [], "Hardness": [], "Solids": [], "Chloramines": [], "Sulfate": [], "Conductivity": [], "Organic Carbon": [], "Trihalomethanes": [], "Turbidity": []}
+
+    # Set up max and total info gain lists for original features
+    feature_maxes : dict[str, float] = {"pH": 0.0, "Hardness": 0.0, "Solids": 0.0, "Chloramines": 0.0, "Sulfate": 0.0, "Conductivity": 0.0, "Organic Carbon": 0.0, "Trihalomethanes": 0.0, "Turbidity": 0.0}
+    feature_totals : dict[str, float] = {"pH": 0.0, "Hardness": 0.0, "Solids": 0.0, "Chloramines": 0.0, "Sulfate": 0.0, "Conductivity": 0.0, "Organic Carbon": 0.0, "Trihalomethanes": 0.0, "Turbidity": 0.0}
+
     for feature in sorted_features:
+        # Add data point
         x_data.append(feature)
         y_data.append(info_gain[feature])
-        if (feature_labeling[feature[:2]][0]) in bar_labels: bar_labels.append(f'_{feature_labeling[feature[:2]][0]}')
-        else: bar_labels.append(feature_labeling[feature[:2]][0])
-        bar_colors.append(feature_labeling[feature[:2]][1])
 
-    plt.bar(x_data, y_data, label=bar_labels, color=bar_colors)
-    plt.xticks(rotation='vertical')
-    plt.legend(title='Original Feature')
-    plt.savefig('figures/discrete_features_info_gain.pdf', format='pdf')
+        # Identify which original feature the discrete feature came from
+        match feature[:2]:
+            case "ph": original_feature = "pH"
+            case "Ha": original_feature = "Hardness"
+            case "So": original_feature = "Solids"
+            case "Ch": original_feature = "Chloramines"
+            case "Su": original_feature = "Sulfate"
+            case "Co": original_feature = "Conductivity"
+            case "Or": original_feature = "Organic Carbon"
+            case "Tr": original_feature = "Trihalomethanes"
+            case "Tu": original_feature = "Turbidity"
+            case _: original_feature = "error"
+
+        # Add label/color for encoding original feature in separated plot
+        bar_colors.append(feature_colors[original_feature])
+        if (original_feature in color_labels): color_labels.append(f"_{original_feature}")
+        else: color_labels.append(original_feature)
+
+        # Add info gain to original feature
+        feature_values[original_feature].append(info_gain[feature])
+
+        # Track max and total info gain of original feature
+        if (info_gain[feature] > feature_maxes[original_feature]): feature_maxes[original_feature] = info_gain[feature]
+        feature_totals[original_feature] += info_gain[feature]
+
+    # Plot the data, further tweak plot attributes, and save the plot
+    plt.bar(x_data, y_data, label=color_labels, color=bar_colors)
+    plt.xticks(rotation="vertical")
+    plt.margins(x=0)
+    plt.legend(title="Original Feature")
+    plt.savefig("figures/discrete_features_info_gain.pdf", format="pdf", bbox_inches="tight")
+    plt.clf()
+
+    # Label and size the stacked plot
+    plt.figure(figsize=(7, 5))
+    plt.title("Summed Information Gain of Original Features")
+    plt.xlabel("Feature")
+    plt.ylabel("Information Gain")
+
+    # Set up distinct colors to show the discrete feature within the stacked bar
+    colors = ["blue", "orange"]
+    for feature, values in feature_values.items():
+        bottom = 0
+        curr_color = 0
+        for value in values:
+            # Plot data point
+            plt.bar(feature, value, color=colors[curr_color], bottom=bottom)
+
+            # Maintian proper stacking and color alternation
+            bottom = value
+            curr_color = abs(curr_color) - 1
+
+    # Further tweak plot attributes and save the plot
+    plt.xticks(rotation=45)
+    plt.savefig("figures/summed_discrete_features_info_gain.pdf", format="pdf", bbox_inches="tight")
+    plt.clf()
+
+    # Sort max and total info gain of original features
+    sorted_maxes = sorted(feature_maxes, key=feature_maxes.__getitem__, reverse=True)
+    sorted_totals = sorted(feature_totals, key=feature_totals.__getitem__, reverse=True)
+
+    return sorted_maxes, sorted_totals

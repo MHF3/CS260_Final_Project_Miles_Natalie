@@ -83,7 +83,7 @@ def read_csv(filename : str , switch_points : dict[str, list[float]] | None = No
     data : list[list[str]] = []
     F : dict[str, list[str] | str] = OrderedDict()
 
-    csv_file = csv.reader(open(filename, 'r'), delimiter = ',')
+    csv_file = csv.reader(open(filename, "r"), delimiter=",")
 
     for row in csv_file:
          data.append(row)
@@ -93,23 +93,23 @@ def read_csv(filename : str , switch_points : dict[str, list[float]] | None = No
     feature_names = data[0][:-1]
 
     # creating F
-    for feature in feature_names :
+    for feature in feature_names:
         F[feature] = "cont"
 
     # getting K
     class_values : list[str] = []
-    for row in data[1:] :
+    for row in data[1:]:
         # getting the value of class
         value = row[-1]
-        if value not in class_values :
+        if value not in class_values:
             class_values.append(value)
     K = len(class_values)
 
     # making example objects
     examples : list[Example] = []
-    for row in data[1:] :
+    for row in data[1:]:
         X_dict : dict[str, float] = {}
-        for i, feature in enumerate(feature_names) :
+        for i, feature in enumerate(feature_names):
             X_dict[feature] = float(row[i]) # changed from str to float
         label = int(row[-1])
         examples.append(Example(X_dict, label))
@@ -119,14 +119,14 @@ def read_csv(filename : str , switch_points : dict[str, list[float]] | None = No
 
     # should create dict for train data but then pass that dict in when used on test data so
     # both partitions have the same discrete features
-    if switch_points is None :
+    if switch_points is None:
         switch_points = {}
 
     for feature in F:
 
         # if continuous, convert feature (NOTE: modifies data and F_disc)
         if F[feature] == "cont":
-            if feature not in switch_points :
+            if feature not in switch_points:
                 switch_points[feature] = mapping(feature, examples)
 
             apply_mapping(feature, examples, F_disc, switch_points[feature])

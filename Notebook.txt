@@ -17,3 +17,12 @@ Miles - 11/27 - 3 hr :
 Natalie - 12/2 - 1 hr :
 - created sklearn logistic regression on full train_partition
     and printed accuracy+confusion matrix
+
+Miles - 12/2 - 1 hr :
+- Working on adding secondary visualization of discrete features
+
+Miles - 12/3 - 2 hr :
+- Completed secondary visualization
+- Improved original visualization
+- Sorted original features via the information gain of the derived discrete features
+    currently considering both the original features with the greatest maximum of information gain and the greatest overall information gain
