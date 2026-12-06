@@ -7,6 +7,7 @@ Author : Natalie Queenan
 import numpy as np
 
 from sklearn.linear_model import LogisticRegression as LogisticRegression
+from sklearn.preprocessing import StandardScaler
 
 #########################################
 # LOGISTIC REGRESSIONS
@@ -19,8 +20,9 @@ def run_lr_for_info_list(train_partition, test_partition, feature_list) :
     for feature in feature_list :
         feature_indicies.append(train_partition.feature_to_number[feature])
         
-    for i in range(len(feature_indicies)) :
-        logistic_regression(train_partition, test_partition, feature_indicies[:i])
+    for i in range(len(feature_indicies)):
+        # Remove the least important i features
+        logistic_regression(train_partition, test_partition, feature_indicies[len(feature_indicies)-i:])
         
 
 def logistic_regression(train_partition, test_partition, removed_indicies = []) :
@@ -33,16 +35,18 @@ def logistic_regression(train_partition, test_partition, removed_indicies = []) 
     
     X_train, y_train = get_X_and_y_from_partition(train_partition)
     X_train_removed = np.delete(X_train, removed_indicies, axis=1)
+    scaler = StandardScaler()
+    X_train_scaled = scaler.fit_transform(X_train_removed)
     sklearn_model = LogisticRegression(max_iter=10000)
-    sklearn_model.fit(X_train_removed, y_train)
-    print_confusion_matrix(sklearn_model, test_partition, removed_indicies = [])
+    sklearn_model.fit(X_train_scaled, y_train)
+    print_confusion_matrix(sklearn_model, test_partition, scaler, removed_indicies)
 
 
 #########################################
 # CONFUSION MATRIX METHODS
 #########################################
     
-def print_confusion_matrix(sklearn_model, partition, removed_indicies = []):
+def print_confusion_matrix(sklearn_model, partition, scaler, removed_indicies = []):
     """
     prints the confusion matrix and accuracy of the model
     used in logistic_regression()
@@ -50,8 +54,8 @@ def print_confusion_matrix(sklearn_model, partition, removed_indicies = []):
     partition : dataset to evaluate
     """
     
-    num_correct, accuracy = compute_accuracy(sklearn_model, partition, removed_indicies)
-    confusion_matrix = compute_confusion_matrix(sklearn_model, partition, removed_indicies)
+    num_correct, accuracy = compute_accuracy(sklearn_model, partition, scaler, removed_indicies)
+    confusion_matrix = compute_confusion_matrix(sklearn_model, partition, scaler, removed_indicies)
     
     # print accuracy
     print(f"Accuracy: {accuracy} ({num_correct} out of {partition.n} correct)\n")
@@ -71,7 +75,7 @@ def print_confusion_matrix(sklearn_model, partition, removed_indicies = []):
         print()
     
     
-def compute_confusion_matrix(sklearn_model, partition, removed_indicies = []):
+def compute_confusion_matrix(sklearn_model, partition, scaler, removed_indicies = []):
     """
     computes the confusion matrix using classify() to give the predicted label
     sklearn_model : trained sklearn logistic regression model used to classify the examples
@@ -84,8 +88,9 @@ def compute_confusion_matrix(sklearn_model, partition, removed_indicies = []):
     
     X_orig, y = get_X_and_y_from_partition(partition)
     X_orig_removed = np.delete(X_orig, removed_indicies, axis=1)
+    X_orig_scaled = scaler.transform(X_orig_removed)
         
-    y_pred = sklearn_model.predict(X_orig_removed) 
+    y_pred = sklearn_model.predict(X_orig_scaled) 
     
     for i in range(len(y_pred)) :
         y_i = y[i] 
@@ -97,7 +102,7 @@ def compute_confusion_matrix(sklearn_model, partition, removed_indicies = []):
     return matrix
 
     
-def compute_accuracy(sklearn_model, partition, removed_indicies = []):
+def compute_accuracy(sklearn_model, partition, scaler, removed_indicies = []):
     """
     computes the accuracy of using logistic regression on a dataset partition
     to classify test partition examples
@@ -111,8 +116,9 @@ def compute_accuracy(sklearn_model, partition, removed_indicies = []):
     
     X_orig, y = get_X_and_y_from_partition(partition)
     X_orig_removed = np.delete(X_orig, removed_indicies, axis=1)
+    X_orig_scaled = scaler.transform(X_orig_removed)
         
-    y_pred = sklearn_model.predict(X_orig_removed) 
+    y_pred = sklearn_model.predict(X_orig_scaled) 
     
     for i in range(len(y_pred)) :
         y_i = y[i] 
