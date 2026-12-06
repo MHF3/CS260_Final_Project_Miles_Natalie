@@ -27,7 +27,7 @@ class Example:
 
 class Partition:
 
-    def __init__(self, data : list[Example], F : dict[str, list[str]], K : int) -> None:
+    def __init__(self, data : list[Example], F : dict[str, list[str]], K : int, feature_to_number = None) -> None:
         """Store information about a dataset"""
         # list of Examples
         self.data = data
@@ -38,7 +38,10 @@ class Partition:
 
         # number of classes
         self.K = K
-
+        
+        # only use for partitions where data is continuous
+        if feature_to_number is not None :
+            self.feature_to_number = feature_to_number
 
 ###########################################################################################################
 # DATA LOADING / PUTTING INTO FORMAT WE NEED FOR REST OF PROJECT
@@ -49,7 +52,7 @@ def load_kaggle_data() -> None:
     """
     Got code in beginning of this method from kaggle on the dataset we choose
     Loads kaggle dataset, drops rows that have null values, and uses sklearn to split it into train (.8) and test (.2).
-        Converts from df to csv to use read_csv() method and puts them in data folder
+        Converts from df to csv to use read_csv() methods and puts them in data folder
     """
 
     # Set the path to the file you'd like to load
@@ -65,13 +68,61 @@ def load_kaggle_data() -> None:
 
     train_df, test_df = train_test_split(df, test_size=0.2, random_state=42) # random_state = 42 makes it the same split every time
 
-    # save as csv so we can use read_csv() method
+    # save as csv so we can use read_csv() methods
     df.to_csv("data/water_potability.csv", index=False)
     train_df.to_csv("data/water_potability_train.csv", index=False)
     test_df.to_csv("data/water_potability_test.csv", index=False)
 
 
-def read_csv(filename : str , switch_points : dict[str, list[float]] | None = None) -> tuple[Partition, dict[str, list[float]]]:
+def read_csv_to_continuous(filename : str) :
+    """
+    read the CSV file (from the str filename) into the Partition format.
+    filename : name of CSV file to be read into partition format
+    return : partition of data
+    """
+    
+    data = []
+    F = OrderedDict()
+    
+    csv_file = csv.reader(open(filename, 'r'), delimiter = ',')
+    
+    for row in csv_file:
+        data.append(row)
+    # so now we have a list (data) of rows
+    
+    # feature_names are from the headers
+    feature_names = data[0][:-1]
+        
+    # creating F and feature_to_number
+    feature_to_number = {}
+    for i, feature in enumerate(feature_names) :
+        F[feature] = "cont"
+        feature_to_number[feature] = i
+            
+    # getting K
+    class_values = []
+    for row in data[1:] :
+        # getting the value of class
+        value = row[-1]
+        if value not in class_values :
+            class_values.append(value)
+    K = len(class_values)
+
+    # making example objects
+    examples = []
+    for row in data[1:] :
+        X_dict = {}
+        for i, feature in enumerate(feature_names) :
+            X_dict[feature] = float(row[i]) # changed from str to float
+        label = row[-1]
+        examples.append(Example(X_dict, label))
+
+    partition = Partition(examples, F, K, feature_to_number)
+    
+    return partition
+    
+
+def read_csv_to_discrete(filename : str , switch_points : dict[str, list[float]] | None = None) -> tuple[Partition, dict[str, list[float]]]:
     """
     Read the CSV file (from the str filename) into the Partition format.
     Uses mapping() and apply_mapping() to convert continuous features into discrete features
@@ -93,7 +144,7 @@ def read_csv(filename : str , switch_points : dict[str, list[float]] | None = No
     feature_names = data[0][:-1]
 
     # creating F
-    for feature in feature_names:
+    for feature in feature_names :
         F[feature] = "cont"
 
     # getting K
@@ -200,3 +251,5 @@ def apply_mapping(feature : str, data : list[Example], F_disc : dict[str, list[s
     # delete this feature from all the examples
     for example in data:
         del example.features[feature]
+        
+

@@ -89,7 +89,7 @@ def discrete_visualization_sorting(info_gain : dict[str, float], sorted_features
     return : the original features ordered from highest to lowest maximum information gain and total information gain
     """
     # Label and size the separated plot
-    plt.figure(figsize=(1000, 500))
+    plt.figure(figsize=(30, 12))
     plt.title("Information Gain of Converted Features")
     plt.xlabel("Discrete Feature")
     plt.ylabel("Information Gain")

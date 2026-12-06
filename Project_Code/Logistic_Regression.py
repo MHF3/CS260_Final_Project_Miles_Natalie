@@ -8,10 +8,22 @@ import numpy as np
 
 from sklearn.linear_model import LogisticRegression as LogisticRegression
 
-def main() :
-    pass
+#########################################
+# LOGISTIC REGRESSIONS
+#########################################
 
-def logistic_regression(train_partition, test_partition) :
+def run_lr_for_info_list(train_partition, test_partition, feature_list) :
+    
+    # matrix indicies of features to remove
+    feature_indicies = []
+    for feature in feature_list :
+        feature_indicies.append(train_partition.feature_to_number[feature])
+        
+    for i in range(len(feature_indicies)) :
+        logistic_regression(train_partition, test_partition, feature_indicies[:i])
+        
+
+def logistic_regression(train_partition, test_partition, removed_indicies = []) :
     """
     creates sklearn logistic regression model then prints the
         accuracy and confusion matrix of running the model on the
@@ -20,16 +32,17 @@ def logistic_regression(train_partition, test_partition) :
     """
     
     X_train, y_train = get_X_and_y_from_partition(train_partition)
+    X_train_removed = np.delete(X_train, removed_indicies, axis=1)
     sklearn_model = LogisticRegression(max_iter=10000)
-    sklearn_model.fit(X_train, y_train)
-    print_confusion_matrix(sklearn_model, test_partition)
+    sklearn_model.fit(X_train_removed, y_train)
+    print_confusion_matrix(sklearn_model, test_partition, removed_indicies = [])
 
 
 #########################################
 # CONFUSION MATRIX METHODS
 #########################################
     
-def print_confusion_matrix(sklearn_model, partition):
+def print_confusion_matrix(sklearn_model, partition, removed_indicies = []):
     """
     prints the confusion matrix and accuracy of the model
     used in logistic_regression()
@@ -37,8 +50,8 @@ def print_confusion_matrix(sklearn_model, partition):
     partition : dataset to evaluate
     """
     
-    num_correct, accuracy = compute_accuracy(sklearn_model, partition)
-    confusion_matrix = compute_confusion_matrix(sklearn_model, partition)
+    num_correct, accuracy = compute_accuracy(sklearn_model, partition, removed_indicies)
+    confusion_matrix = compute_confusion_matrix(sklearn_model, partition, removed_indicies)
     
     # print accuracy
     print(f"Accuracy: {accuracy} ({num_correct} out of {partition.n} correct)\n")
@@ -58,7 +71,7 @@ def print_confusion_matrix(sklearn_model, partition):
         print()
     
     
-def compute_confusion_matrix(sklearn_model, partition):
+def compute_confusion_matrix(sklearn_model, partition, removed_indicies = []):
     """
     computes the confusion matrix using classify() to give the predicted label
     sklearn_model : trained sklearn logistic regression model used to classify the examples
@@ -70,8 +83,9 @@ def compute_confusion_matrix(sklearn_model, partition):
     matrix = np.zeros((2,2)) # 2 by 2 matrix
     
     X_orig, y = get_X_and_y_from_partition(partition)
+    X_orig_removed = np.delete(X_orig, removed_indicies, axis=1)
         
-    y_pred = sklearn_model.predict(X_orig) 
+    y_pred = sklearn_model.predict(X_orig_removed) 
     
     for i in range(len(y_pred)) :
         y_i = y[i] 
@@ -83,7 +97,7 @@ def compute_confusion_matrix(sklearn_model, partition):
     return matrix
 
     
-def compute_accuracy(sklearn_model, partition):
+def compute_accuracy(sklearn_model, partition, removed_indicies = []):
     """
     computes the accuracy of using logistic regression on a dataset partition
     to classify test partition examples
@@ -96,8 +110,9 @@ def compute_accuracy(sklearn_model, partition):
     num_correct = 0
     
     X_orig, y = get_X_and_y_from_partition(partition)
+    X_orig_removed = np.delete(X_orig, removed_indicies, axis=1)
         
-    y_pred = sklearn_model.predict(X_orig) 
+    y_pred = sklearn_model.predict(X_orig_removed) 
     
     for i in range(len(y_pred)) :
         y_i = y[i] 

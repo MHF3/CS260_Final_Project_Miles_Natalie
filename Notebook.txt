@@ -26,3 +26,8 @@ Miles - 12/3 - 2 hr :
 - Improved original visualization
 - Sorted original features via the information gain of the derived discrete features
     currently considering both the original features with the greatest maximum of information gain and the greatest overall information gain
+
+
+Natalie - 12/6 - 2 hr :
+- Working on adjusting logistic regression to run with different numbers of features removed
+- made a read_csv to create partitions with continuous features for sklearn logistic regression
