@@ -31,3 +31,6 @@ Miles - 12/3 - 2 hr :
 Natalie - 12/6 - 2 hr :
 - Working on adjusting logistic regression to run with different numbers of features removed
 - made a read_csv to create partitions with continuous features for sklearn logistic regression
+
+Miles - 12/7 - 2 hr :
+- Conducted basic research on the features of the dataset and how they might relate to potability
