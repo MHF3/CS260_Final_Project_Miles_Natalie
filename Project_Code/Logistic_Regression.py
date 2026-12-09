@@ -4,6 +4,7 @@ Contains functions used when creating and evaluating sklearn
 Author : Natalie Queenan
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 from file_setup import Partition
@@ -21,12 +22,16 @@ def run_lr_for_info_list(train_partition : Partition, test_partition : Partition
     for feature in feature_list :
         feature_indices.append(train_partition.feature_to_number[feature])
 
+    visualization_data : tuple[list[int], list[float]] = ([], [])
+
     for i in range(len(feature_indices)):
         # Remove the least important i features
-        logistic_regression(train_partition, test_partition, feature_indices[len(feature_indices)-i:])
+        logistic_regression(train_partition, test_partition, visualization_data, feature_indices[len(feature_indices)-i:])
+
+    accuracy_visualization(visualization_data)
 
 
-def logistic_regression(train_partition : Partition, test_partition : Partition, removed_indicies : list[int] = []) :
+def logistic_regression(train_partition : Partition, test_partition : Partition, visualization_data : tuple[list[int], list[float]], removed_indices : list[int] = []) :
     """
     creates sklearn logistic regression model then prints the
         accuracy and confusion matrix of running the model on the
@@ -35,31 +40,32 @@ def logistic_regression(train_partition : Partition, test_partition : Partition,
     """
 
     X_train, y_train = get_X_and_y_from_partition(train_partition)
-    X_train_removed = np.delete(X_train, removed_indicies, axis=1)
+    X_train_removed = np.delete(X_train, removed_indices, axis=1)
     scaler = StandardScaler()
     X_train_scaled = scaler.fit_transform(X_train_removed)
     sklearn_model = LogisticRegression(max_iter=10000, class_weight='balanced')
     sklearn_model.fit(X_train_scaled, y_train)
-    print_confusion_matrix(sklearn_model, test_partition, scaler, removed_indicies)
-
+    print_confusion_matrix(sklearn_model, test_partition, scaler, visualization_data, removed_indices)
 
 #########################################
 # CONFUSION MATRIX METHODS
 #########################################
 
-def print_confusion_matrix(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, removed_indicies : list[int] = []):
+def print_confusion_matrix(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, visualization_data : tuple[list[int], list[float]], removed_indices : list[int] = []):
     """
     prints the confusion matrix and accuracy of the model
     used in logistic_regression()
     sklearn_model : trained sklearn logistic regression model used to classify the examples
     partition : dataset to evaluate
     """
+    num_correct, accuracy = compute_accuracy(sklearn_model, partition, scaler, visualization_data, removed_indices)
+    confusion_matrix = compute_confusion_matrix(sklearn_model, partition, scaler, removed_indices)
 
-    # FIXME temp step to labeling of what features are included per confusion matrix
-    print(f'\n{removed_indicies}')
-
-    num_correct, accuracy = compute_accuracy(sklearn_model, partition, scaler, removed_indicies)
-    confusion_matrix = compute_confusion_matrix(sklearn_model, partition, scaler, removed_indicies)
+    # print current features used
+    curr_features : list[str] = []
+    for feature, index in partition.feature_to_number.items():
+        if (index not in removed_indices): curr_features.append(feature)
+    print(f'\n\n{curr_features}\n')
 
     # print accuracy
     print(f"Accuracy: {accuracy} ({num_correct} out of {partition.n} correct)\n")
@@ -79,7 +85,7 @@ def print_confusion_matrix(sklearn_model : LogisticRegression, partition : Parti
         print()
 
 
-def compute_confusion_matrix(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, removed_indicies : list[int] = []):
+def compute_confusion_matrix(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, removed_indices : list[int] = []):
     """
     computes the confusion matrix using classify() to give the predicted label
     sklearn_model : trained sklearn logistic regression model used to classify the examples
@@ -91,7 +97,7 @@ def compute_confusion_matrix(sklearn_model : LogisticRegression, partition : Par
     matrix = np.zeros((2,2)) # 2 by 2 matrix
 
     X_orig, y = get_X_and_y_from_partition(partition)
-    X_orig_removed = np.delete(X_orig, removed_indicies, axis=1)
+    X_orig_removed = np.delete(X_orig, removed_indices, axis=1)
     X_orig_scaled = scaler.transform(X_orig_removed)
 
     y_pred = sklearn_model.predict(X_orig_scaled)
@@ -106,7 +112,7 @@ def compute_confusion_matrix(sklearn_model : LogisticRegression, partition : Par
     return matrix
 
 
-def compute_accuracy(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, removed_indicies : list[int] = []):
+def compute_accuracy(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, visualization_data : tuple[list[int], list[float]], removed_indices : list[int] = []):
     """
     computes the accuracy of using logistic regression on a dataset partition
     to classify test partition examples
@@ -119,7 +125,7 @@ def compute_accuracy(sklearn_model : LogisticRegression, partition : Partition, 
     num_correct = 0
 
     X_orig, y = get_X_and_y_from_partition(partition)
-    X_orig_removed = np.delete(X_orig, removed_indicies, axis=1)
+    X_orig_removed = np.delete(X_orig, removed_indices, axis=1)
     X_orig_scaled = scaler.transform(X_orig_removed)
 
     y_pred = sklearn_model.predict(X_orig_scaled)
@@ -134,8 +140,27 @@ def compute_accuracy(sklearn_model : LogisticRegression, partition : Partition, 
 
     accuracy = num_correct/partition.n
 
+    visualization_data[0].append(len(partition.F) - len(removed_indices))
+    visualization_data[1].append(accuracy)
+
     return num_correct, accuracy
 
+def accuracy_visualization(visualization_data : tuple[list[int], list[float]]):
+    plt.title("Classification Accuracy per Number of Features")
+    plt.xlabel("# of Most Informative Features")
+    plt.ylabel("Accuracy of Logistic Regression")
+
+    lbf_coefficients = np.polyfit(visualization_data[0], visualization_data[1], 3)
+    lbf_polynomial = np.poly1d(lbf_coefficients)
+
+    lbf_x = np.linspace(visualization_data[0][0], visualization_data[0][-1], 1000)
+    lbf_y = lbf_polynomial(lbf_x)
+
+    plt.scatter(visualization_data[0], visualization_data[1], color="red", label="Actual Data")
+    plt.plot(lbf_x, lbf_y, color="cyan", label="Line of Best Fit (Degree 3)")
+
+    plt.legend()
+    plt.savefig("figures/logistic_accuracy.pdf", format="pdf")
 
 #########################################
 # HELPER TO SPLIT X AND y

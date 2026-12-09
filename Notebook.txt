@@ -34,3 +34,6 @@ Natalie - 12/6 - 2 hr :
 
 Miles - 12/7 - 2 hr :
 - Conducted basic research on the features of the dataset and how they might relate to potability
+
+Miles - 12/8 - 1 hr :
+- Minor improvement made to logistic regression
