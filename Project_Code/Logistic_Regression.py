@@ -6,6 +6,8 @@ Author : Natalie Queenan
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
+import seaborn as sns
 
 from file_setup import Partition
 from sklearn.linear_model import LogisticRegression as LogisticRegression
@@ -46,6 +48,7 @@ def logistic_regression(train_partition : Partition, test_partition : Partition,
     sklearn_model = LogisticRegression(max_iter=10000, class_weight='balanced')
     sklearn_model.fit(X_train_scaled, y_train)
     print_confusion_matrix(sklearn_model, test_partition, scaler, visualization_data, removed_indices)
+    print_confusion_heatmap(sklearn_model, test_partition, scaler, "figures/" + str(len(removed_indices)) + "_removed_features.pdf", removed_indices)
 
 #########################################
 # CONFUSION MATRIX METHODS
@@ -84,6 +87,27 @@ def print_confusion_matrix(sklearn_model : LogisticRegression, partition : Parti
             print(f"{int(value):3}", end = "")
         print()
 
+def print_confusion_heatmap(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, fig_name, removed_indices : list[int] = []) :
+    """
+    
+    """
+    
+    confusion_matrix = compute_confusion_matrix(sklearn_model, partition, scaler, removed_indices)
+    df = pd.DataFrame(confusion_matrix, index = [0,1], columns = [0,1])
+    sns.heatmap(df, vmin=75, vmax=140, cmap = "Blues")
+    plt.xlabel("Predicted")
+    plt.ylabel("Actual")
+    
+    # print title as current features used
+    curr_features : list[str] = []
+    for feature, index in partition.feature_to_number.items():
+        if (index not in removed_indices): curr_features.append(feature)
+    print(f'\n\n{curr_features}\n')
+    
+    plt.title("Confusion Matrix with Features: " + "\n" + ", ".join(curr_features))
+    
+    plt.savefig(fig_name, format = "pdf")
+    plt.close()
 
 def compute_confusion_matrix(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, removed_indices : list[int] = []):
     """
