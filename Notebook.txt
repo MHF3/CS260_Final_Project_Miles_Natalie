@@ -39,7 +39,8 @@ Miles - 12/8 - 1 hr :
 - Minor improvement made to logistic regression
 
 Natalie - 12/9 - 1 hr :
-- Creating slideshow
+- Working on slideshow
+- Heatmaps of logistic regression confusion matricies
 
 Miles - 12/9 - 1 hr :
 - Working on visualization of logistic regression accuracy
