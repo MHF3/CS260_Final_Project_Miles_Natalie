@@ -162,11 +162,12 @@ def discrete_visualization_sorting(info_gain : dict[str, float], sorted_features
             plt.bar(feature, value, color=colors[curr_color], bottom=bottom)
 
             # Maintian proper stacking and color alternation
-            bottom = value
+            bottom += value
             curr_color = abs(curr_color) - 1
 
     # Further tweak plot attributes and save the plot
     plt.xticks(rotation=45)
+    plt.yticks([0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25])
     plt.savefig("figures/summed_discrete_features_info_gain.pdf", format="pdf", bbox_inches="tight")
     plt.clf()
 

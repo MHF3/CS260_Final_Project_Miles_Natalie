@@ -40,3 +40,9 @@ Miles - 12/8 - 1 hr :
 
 Natalie - 12/9 - 1 hr :
 - Creating slideshow
+
+Miles - 12/9 - 1 hr :
+- Working on visualization of logistic regression accuracy
+
+Natalie + Miles - 12/9 - 2 hr :
+- Working on slideshow
