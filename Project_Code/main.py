@@ -17,7 +17,7 @@ def main():
         if feature == "pH":
             features_sorted_total_info_gain[i] = "ph"
         if feature == "Organic Carbon" :
-            features_sorted_total_info_gain[i] = "Organic_carbon" 
+            features_sorted_total_info_gain[i] = "Organic_carbon"
     
     
     temp_features = ['Sulfate', 'ph', 'Chloramines', 'Hardness', 'Turbidity', 'Solids', 'Conductivity', 'Organic_carbon', 'Trihalomethanes']

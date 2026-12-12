@@ -21,6 +21,8 @@ def run_lr_for_info_list(train_partition : Partition, test_partition : Partition
 
     # matrix indicies of features to remove
     feature_indices : list[int] = []
+    fig, axes = plt.subplots(3, 3, figsize=(15, 12))
+    axes = axes.flatten()
     for feature in feature_list :
         feature_indices.append(train_partition.feature_to_number[feature])
 
@@ -28,12 +30,15 @@ def run_lr_for_info_list(train_partition : Partition, test_partition : Partition
 
     for i in range(len(feature_indices)):
         # Remove the least important i features
-        logistic_regression(train_partition, test_partition, visualization_data, feature_indices[len(feature_indices)-i:])
-
+        logistic_regression(train_partition, test_partition, visualization_data, feature_indices[len(feature_indices)-i:], axes[i])
+    axes[8].axis("off")
+    fig.tight_layout()
+    fig.savefig("figures/confusion_matrices.pdf", format="pdf")
+    plt.close(fig)
     accuracy_visualization(visualization_data)
 
 
-def logistic_regression(train_partition : Partition, test_partition : Partition, visualization_data : tuple[list[int], list[float]], removed_indices : list[int] = []) :
+def logistic_regression(train_partition : Partition, test_partition : Partition, visualization_data : tuple[list[int], list[float]], removed_indices : list[int] = [], ax = None) :
     """
     creates sklearn logistic regression model then prints the
         accuracy and confusion matrix of running the model on the
@@ -48,7 +53,7 @@ def logistic_regression(train_partition : Partition, test_partition : Partition,
     sklearn_model = LogisticRegression(max_iter=10000, class_weight='balanced')
     sklearn_model.fit(X_train_scaled, y_train)
     print_confusion_matrix(sklearn_model, test_partition, scaler, visualization_data, removed_indices)
-    print_confusion_heatmap(sklearn_model, test_partition, scaler, "figures/" + str(len(removed_indices)) + "_removed_features.pdf", removed_indices)
+    print_confusion_heatmap(sklearn_model, test_partition, scaler, ax, removed_indices=removed_indices)
 
 #########################################
 # CONFUSION MATRIX METHODS
@@ -87,27 +92,28 @@ def print_confusion_matrix(sklearn_model : LogisticRegression, partition : Parti
             print(f"{int(value):3}", end = "")
         print()
 
-def print_confusion_heatmap(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, fig_name, removed_indices : list[int] = []) :
+def print_confusion_heatmap(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, ax, removed_indices : list[int] = []) :
     """
     
     """
     
     confusion_matrix = compute_confusion_matrix(sklearn_model, partition, scaler, removed_indices)
     df = pd.DataFrame(confusion_matrix, index = [0,1], columns = [0,1])
-    sns.heatmap(df, vmin=75, vmax=140, cmap = "Blues")
-    plt.xlabel("Predicted")
-    plt.ylabel("Actual")
+    sns.heatmap(df, vmin=75, vmax=140, cmap = "Blues", ax=ax, annot=True, fmt=".0f")
+    ax.set_xlabel("Predicted")
+    ax.set_ylabel("Actual")
     
     # print title as current features used
     curr_features : list[str] = []
+
     for feature, index in partition.feature_to_number.items():
-        if (index not in removed_indices): curr_features.append(feature)
+        if index not in removed_indices:
+            curr_features.append(feature)
+
     print(f'\n\n{curr_features}\n')
     
-    plt.title("Confusion Matrix with Features: " + "\n" + ", ".join(curr_features))
-    
-    plt.savefig(fig_name, format = "pdf")
-    plt.close()
+    ax.set_title("Confusion Matrix with Features: " + "\n" + ", ".join(curr_features), fontsize=8)
+
 
 def compute_confusion_matrix(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, removed_indices : list[int] = []):
     """
@@ -170,6 +176,7 @@ def compute_accuracy(sklearn_model : LogisticRegression, partition : Partition, 
     return num_correct, accuracy
 
 def accuracy_visualization(visualization_data : tuple[list[int], list[float]]):
+    plt.figure()
     plt.title("Classification Accuracy per Number of Features")
     plt.xlabel("# of Most Informative Features")
     plt.ylabel("Accuracy of Logistic Regression")
@@ -185,6 +192,7 @@ def accuracy_visualization(visualization_data : tuple[list[int], list[float]]):
 
     plt.legend()
     plt.savefig("figures/logistic_accuracy.pdf", format="pdf")
+    plt.close()
 
 #########################################
 # HELPER TO SPLIT X AND y

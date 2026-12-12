@@ -47,3 +47,6 @@ Miles - 12/9 - 1 hr :
 
 Natalie + Miles - 12/9 - 2 hr :
 - Working on slideshow
+
+Natalie - 12/11 - 1 hr :
+- Fixed heatmap visual
