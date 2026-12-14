@@ -1,1 +1,4 @@
 # CS260_Final_Project_Miles_Natalie
+
+Natalie reflection on use of AI tool:
+I used ChatGPT for help with the formatting of the confusion heatmaps. I used the seaborn documentation to create each heatmap and the matplotlib documentation to put them into subplots, but I couldn't figure out how to only display one color bar for the entire plot, rather than each subplot having its own colorbar. ChatGPT gave me specific axis coordinates to get everything to fit in the right place so there was room for the colorbar, and it gave coordinates for that as well. This definitely sped up my process because I didn't have to go searching through documentation to find how to customize the axes, then play around with the sizing until it was correct. Its suggestion was helpful, surprisingly it was correct on the first try.

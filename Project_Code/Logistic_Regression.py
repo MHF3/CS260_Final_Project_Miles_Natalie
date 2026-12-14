@@ -13,6 +13,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+import shutil
 
 from file_setup import Partition
 from sklearn.linear_model import LogisticRegression as LogisticRegression
@@ -48,8 +49,11 @@ def run_lr_for_info_list(train_partition : Partition, test_partition : Partition
         logistic_regression(train_partition, test_partition, visualization_data, feature_indices[len(feature_indices)-i:], axes[i])
 
     # confusion heatmap    
-    axes[8].axis("off")
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 0.92, 1])
+    
+    cbar_ax = fig.add_axes([0.94, 0.15, 0.015, 0.7])
+    fig.colorbar(axes[0].collections[0], cax=cbar_ax, label="Number of Predictions") # one shared colorbar
+    
     fig.savefig("figures/confusion_heatmaps.pdf", format="pdf")
     plt.close(fig)
 
@@ -107,7 +111,9 @@ def print_confusion_matrix(sklearn_model : LogisticRegression, partition : Parti
     for feature, index in partition.feature_to_number.items():
         if (index not in removed_indices): curr_features.append(feature)
     curr_string = "Confusion Matrix with " + str(9 - len(removed_indices)) + " Most Informational Features: " + str(curr_features)
-    print("\n\n\n" + curr_string + "\n")
+    print("\n")
+    print("-" * shutil.get_terminal_size().columns)
+    print("\n" + curr_string + "\n")
 
     # print accuracy
     print(f"Accuracy: {accuracy:.4f} ({num_correct} out of {partition.n} correct)\n")
@@ -126,6 +132,7 @@ def print_confusion_matrix(sklearn_model : LogisticRegression, partition : Parti
             print(f"{int(value):3}", end = " ")
         print()
 
+
 def print_confusion_heatmap(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, ax, removed_indices : list[int] = []) :
     """
     creates confusion heatmap using seaborn and adds it to confusion_heatmaps pdf
@@ -140,7 +147,7 @@ def print_confusion_heatmap(sklearn_model : LogisticRegression, partition : Part
 
     # seaborn heatmap
     df = pd.DataFrame(confusion_matrix, index = [0,1], columns = [0,1])
-    sns.heatmap(df, vmin=75, vmax=140, cmap = "Blues", ax=ax, annot=True, fmt=".0f")
+    sns.heatmap(df, vmin=75, vmax=140, cmap = "Blues", ax=ax, annot=True, fmt=".0f", cbar = False)
     ax.set_xlabel("Predicted")
     ax.set_ylabel("Actual")
     ax.set_title("Confusion Matrix with " + str(9 - len(removed_indices)) + " Most Informational Features", fontsize=12)

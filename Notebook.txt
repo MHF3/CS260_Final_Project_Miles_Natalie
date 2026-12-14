@@ -1,11 +1,11 @@
 Natalie + Miles - 11/18 - 1 hr :
 - read in dataset (kaggle)
-- started converting features from cont to discrete
+- started converting features from continuous to discrete
 
 Natalie - 11/19 - 1 hr :
 - convert df to csv
 - split into train and test partition
-- finish functions that convert features from cont to discrete
+- finish functions that convert features from continuous to discrete
     (most of that code was taken from when I accidentally did it for lab 7 so it didn't take long to finalize)
 
 Miles - 11/27 - 3 hr :
@@ -26,7 +26,6 @@ Miles - 12/3 - 2 hr :
 - Improved original visualization
 - Sorted original features via the information gain of the derived discrete features
     currently considering both the original features with the greatest maximum of information gain and the greatest overall information gain
-
 
 Natalie - 12/6 - 2 hr :
 - Working on adjusting logistic regression to run with different numbers of features removed
@@ -54,3 +53,24 @@ Natalie - 12/11 - 1 hr :
 Natalie - 12/13 - 2 hr :
 - Fixed print formatting and heatmap titles
 - Fixed comments on Logistic_Regression
+
+Natalie - 12/14 - 1 hr :
+- More formatting fixing, adding sources, etc
+
+
+Sources:
+
+Michael Waskom, "seaborn.heatmap", *Seaborn Documentation*, v0.13.2, 
+    (2024), https://seaborn.pydata.org/generated/seaborn.heatmap.html
+
+John Hunter, Darren Dale, Eric Firing, et al, "Annotated heatmap", 
+    *Matplotlib Examples*, (2012), https://matplotlib.org/stable/gallery/images_contours_and_fields/image_annotated_heatmap.html 
+
+scikit-learn developers, "LogisticRegression", *Scikit Learn Documentation*,
+    https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html 
+
+Bavaria, Devanshi, “Water Potability Dataset”, Kaggle, 23 Nov. 2023,
+    www.kaggle.com/datasets/devanshibavaria/water-potability-dataset-with-10-parameteres?resource=download.
+
+Python Software Foundation, "shutil - High-level file operations", 
+    *Python Documentation*, (2026), https://docs.python.org/3.10/library/shutil.html 

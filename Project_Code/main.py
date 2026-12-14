@@ -11,6 +11,7 @@ Authors: Miles Fagan, Natalie Queenan
 import file_setup
 import Information_Gain
 import Logistic_Regression
+import shutil
 
 
 #################################################################################################################
@@ -26,6 +27,7 @@ def main():
     test_partition, _ = file_setup.read_csv_to_discrete("data/water_potability_test.csv", switch_points) # ignoring switch points return
 
     # information gain
+    
     features_sorted_max_info_gain, features_sorted_total_info_gain = Information_Gain.info_gain(train_partition)
     
     for i, feature in enumerate(features_sorted_total_info_gain):
@@ -34,10 +36,11 @@ def main():
         if feature == "Organic Carbon" :
             features_sorted_total_info_gain[i] = "Organic_carbon"
     
-    print("WATER FEATURES SORTED FROM MOST TO LEAST TOTAL INFORMATION GAIN: \n", 
-        features_sorted_total_info_gain) 
-
-    temp_features = ['Sulfate', 'ph', 'Chloramines', 'Hardness', 'Turbidity', 'Solids', 'Conductivity', 'Organic_carbon', 'Trihalomethanes']
+    # just used this so I wouldn't have to rerun the information gain calculations when I was doing minor logistic regression + formatting fixes
+    # temp_features = ['Sulfate', 'ph', 'Chloramines', 'Hardness', 'Turbidity', 'Solids', 'Conductivity', 'Organic_carbon', 'Trihalomethanes']
+    
+    print("-" * shutil.get_terminal_size().columns)
+    print("\nWATER FEATURES SORTED FROM MOST TO LEAST TOTAL INFORMATION GAIN:", features_sorted_total_info_gain) 
 
     # train and test partitions for continuous data      
     train_partition_cont = file_setup.read_csv_to_continuous("data/water_potability_train.csv")
