@@ -33,7 +33,7 @@ def run_lr_for_info_list(train_partition : Partition, test_partition : Partition
         logistic_regression(train_partition, test_partition, visualization_data, feature_indices[len(feature_indices)-i:], axes[i])
     axes[8].axis("off")
     fig.tight_layout()
-    fig.savefig("figures/confusion_matrices.pdf", format="pdf")
+    fig.savefig("figures/confusion_heatmaps.pdf", format="pdf")
     plt.close(fig)
     accuracy_visualization(visualization_data)
 
@@ -73,10 +73,11 @@ def print_confusion_matrix(sklearn_model : LogisticRegression, partition : Parti
     curr_features : list[str] = []
     for feature, index in partition.feature_to_number.items():
         if (index not in removed_indices): curr_features.append(feature)
-    print(f'\n\n{curr_features}\n')
+    curr_string = "Confusion Matrix with " + str(9 - len(removed_indices)) + " Most Informational Features: " + str(curr_features)
+    print("\n\n\n" + curr_string + "\n")
 
     # print accuracy
-    print(f"Accuracy: {accuracy} ({num_correct} out of {partition.n} correct)\n")
+    print(f"Accuracy: {accuracy:.4f} ({num_correct} out of {partition.n} correct)\n")
 
     # print confusion matrix
     print("prediction".center(6 + 3 * 2))
@@ -89,7 +90,7 @@ def print_confusion_matrix(sklearn_model : LogisticRegression, partition : Parti
     for i in range(2) :
         print (i,"|  ", end = "")
         for value in confusion_matrix[i]:
-            print(f"{int(value):3}", end = "")
+            print(f"{int(value):3}", end = " ")
         print()
 
 def print_confusion_heatmap(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, ax, removed_indices : list[int] = []) :
@@ -103,16 +104,7 @@ def print_confusion_heatmap(sklearn_model : LogisticRegression, partition : Part
     ax.set_xlabel("Predicted")
     ax.set_ylabel("Actual")
     
-    # print title as current features used
-    curr_features : list[str] = []
-
-    for feature, index in partition.feature_to_number.items():
-        if index not in removed_indices:
-            curr_features.append(feature)
-
-    print(f'\n\n{curr_features}\n')
-    
-    ax.set_title("Confusion Matrix with Features: " + "\n" + ", ".join(curr_features), fontsize=8)
+    ax.set_title("Confusion Matrix with " + str(9 - len(removed_indices)) + " Most Informational Features", fontsize=12)
 
 
 def compute_confusion_matrix(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, removed_indices : list[int] = []):
