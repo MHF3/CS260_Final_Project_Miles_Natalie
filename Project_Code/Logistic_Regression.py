@@ -1,8 +1,13 @@
 """
 Contains functions used when creating and evaluating sklearn
-    logistic regression model
-Author : Natalie Queenan
+    logistic regression model, including confusion matrix and accuracy calculations
+Author : Natalie Queenan, Miles Fagan
 """
+
+
+#################################################################################################################
+# IMPORTS
+#################################################################################################################
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -13,28 +18,42 @@ from file_setup import Partition
 from sklearn.linear_model import LogisticRegression as LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
-#########################################
-# LOGISTIC REGRESSIONS
-#########################################
+
+#################################################################################################################
+# LOGISTIC REGRESSION
+#################################################################################################################
 
 def run_lr_for_info_list(train_partition : Partition, test_partition : Partition, feature_list : list[str]) -> None:
+    """
+    Runs logistic_regression() on the test data, removing least important features one by one
+    train_partition : training data to fit model to
+    test_partition : testing data to evaluate model on
+    feature_list : list of features sorted from most to least information gain
+    """
+
+    # subplots for confusion heatmaps
+    fig, axes = plt.subplots(3, 3, figsize=(15, 12))
+    axes = axes.flatten()
 
     # matrix indicies of features to remove
     feature_indices : list[int] = []
-    fig, axes = plt.subplots(3, 3, figsize=(15, 12))
-    axes = axes.flatten()
     for feature in feature_list :
         feature_indices.append(train_partition.feature_to_number[feature])
 
+    # tuple of number of features and accuracy for plotting 
     visualization_data : tuple[list[int], list[float]] = ([], [])
 
     for i in range(len(feature_indices)):
-        # Remove the least important i features
+        # Run logistic_regression(), calling to remove i least important features
         logistic_regression(train_partition, test_partition, visualization_data, feature_indices[len(feature_indices)-i:], axes[i])
+
+    # confusion heatmap    
     axes[8].axis("off")
     fig.tight_layout()
     fig.savefig("figures/confusion_heatmaps.pdf", format="pdf")
     plt.close(fig)
+
+    # plot accuracy visualization
     accuracy_visualization(visualization_data)
 
 
@@ -44,20 +63,29 @@ def logistic_regression(train_partition : Partition, test_partition : Partition,
         accuracy and confusion matrix of running the model on the
         test partition
     uses print_confusion_matrix()
+    train_partition : training data to fit model to
+    test_partition : testing data to evaluate model on
+    visualization_data : tuple of number of features and accuracy for plotting accuracy vs number of features
+    removed_indices : list of feature indices to remove from model
+    ax : matplotlib axis to plot confusion heatmap on
     """
 
+    # training sklearn model
     X_train, y_train = get_X_and_y_from_partition(train_partition)
     X_train_removed = np.delete(X_train, removed_indices, axis=1)
-    scaler = StandardScaler()
+    scaler = StandardScaler() # normalizing data
     X_train_scaled = scaler.fit_transform(X_train_removed)
     sklearn_model = LogisticRegression(max_iter=10000, class_weight='balanced')
     sklearn_model.fit(X_train_scaled, y_train)
+
+    # confusion matrix and heatmap
     print_confusion_matrix(sklearn_model, test_partition, scaler, visualization_data, removed_indices)
     print_confusion_heatmap(sklearn_model, test_partition, scaler, ax, removed_indices=removed_indices)
 
-#########################################
-# CONFUSION MATRIX METHODS
-#########################################
+
+#################################################################################################################
+# CONFUSION MATRIX 
+#################################################################################################################
 
 def print_confusion_matrix(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, visualization_data : tuple[list[int], list[float]], removed_indices : list[int] = []):
     """
@@ -65,7 +93,12 @@ def print_confusion_matrix(sklearn_model : LogisticRegression, partition : Parti
     used in logistic_regression()
     sklearn_model : trained sklearn logistic regression model used to classify the examples
     partition : dataset to evaluate
+    scaler : StandardScaler used to normalize the data
+    visualization_data : tuple of number of features and accuracy for plotting accuracy vs number of features
+    removed_indices : list of feature indices to remove from model
     """
+    
+    # compute accuracy and confusion matrix
     num_correct, accuracy = compute_accuracy(sklearn_model, partition, scaler, visualization_data, removed_indices)
     confusion_matrix = compute_confusion_matrix(sklearn_model, partition, scaler, removed_indices)
 
@@ -95,15 +128,21 @@ def print_confusion_matrix(sklearn_model : LogisticRegression, partition : Parti
 
 def print_confusion_heatmap(sklearn_model : LogisticRegression, partition : Partition, scaler : StandardScaler, ax, removed_indices : list[int] = []) :
     """
-    
+    creates confusion heatmap using seaborn and adds it to confusion_heatmaps pdf
+    sklearn_model : trained sklearn logistic regression model used to classify the examples
+    partition : dataset to evaluate
+    scaler : StandardScaler used to normalize the data
+    ax : matplotlib axis to plot confusion heatmap on
+    removed_indices : list of feature indices to remove from model
     """
     
     confusion_matrix = compute_confusion_matrix(sklearn_model, partition, scaler, removed_indices)
+
+    # seaborn heatmap
     df = pd.DataFrame(confusion_matrix, index = [0,1], columns = [0,1])
     sns.heatmap(df, vmin=75, vmax=140, cmap = "Blues", ax=ax, annot=True, fmt=".0f")
     ax.set_xlabel("Predicted")
     ax.set_ylabel("Actual")
-    
     ax.set_title("Confusion Matrix with " + str(9 - len(removed_indices)) + " Most Informational Features", fontsize=12)
 
 
@@ -112,6 +151,8 @@ def compute_confusion_matrix(sklearn_model : LogisticRegression, partition : Par
     computes the confusion matrix using classify() to give the predicted label
     sklearn_model : trained sklearn logistic regression model used to classify the examples
     partition : dataset to evaluate
+    scaler : StandardScaler used to normalize the data
+    removed_indices : list of feature indices to remove from model
     return : K * K confusion matrix where rows are the actual classes and columns
         are the predicted classes
     """
@@ -140,8 +181,11 @@ def compute_accuracy(sklearn_model : LogisticRegression, partition : Partition, 
     to classify test partition examples
     sklearn_model : trained sklearn logistic regression model used to classify the examples
     partition : dataset to evaluate
-    return : num_correct - number of examples classified correctly
-            accuracy - num_correct / total examples
+    scaler : StandardScaler used to normalize the data
+    visualization_data : tuple of number of features and accuracy for plotting accuracy vs number of features
+    removed_indices : list of feature indices to remove from model
+    return : num_correct -- number of examples classified correctly
+            accuracy -- num_correct / total examples
     """
 
     num_correct = 0
@@ -167,11 +211,20 @@ def compute_accuracy(sklearn_model : LogisticRegression, partition : Partition, 
 
     return num_correct, accuracy
 
+
 def accuracy_visualization(visualization_data : tuple[list[int], list[float]]):
+    """
+    creates a scatter plot of accuracy vs number of features used in logistic regression
+    visualization_data : tuple of number of features and accuracy for plotting accuracy vs number of features
+    """
+
     plt.figure()
+
     plt.title("Classification Accuracy per Number of Features")
     plt.xlabel("# of Most Informative Features")
     plt.ylabel("Accuracy of Logistic Regression")
+
+    # degree 3 polynomial fit to data
 
     lbf_coefficients = np.polyfit(visualization_data[0], visualization_data[1], 3)
     lbf_polynomial = np.poly1d(lbf_coefficients)
@@ -179,6 +232,7 @@ def accuracy_visualization(visualization_data : tuple[list[int], list[float]]):
     lbf_x = np.linspace(visualization_data[0][0], visualization_data[0][-1], 1000)
     lbf_y = lbf_polynomial(lbf_x)
 
+    # scatterplot
     plt.scatter(visualization_data[0], visualization_data[1], color="red", label="Actual Data")
     plt.plot(lbf_x, lbf_y, color="cyan", label="Line of Best Fit (Degree 3)")
 
@@ -186,9 +240,10 @@ def accuracy_visualization(visualization_data : tuple[list[int], list[float]]):
     plt.savefig("figures/logistic_accuracy.pdf", format="pdf")
     plt.close()
 
-#########################################
-# HELPER TO SPLIT X AND y
-#########################################
+
+#################################################################################################################
+# HELPER TO SPLIT X AND Y
+#################################################################################################################
 
 def get_X_and_y_from_partition(partition : Partition) -> tuple[np.ndarray, np.ndarray] :
     """
@@ -224,8 +279,3 @@ def get_X_and_y_from_partition(partition : Partition) -> tuple[np.ndarray, np.nd
             X[i][feature_index] = value
 
     return X , y
-
-'''
-if __name__ == "__main__":
-    main()
-    '''

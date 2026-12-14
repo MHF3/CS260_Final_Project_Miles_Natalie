@@ -50,3 +50,7 @@ Natalie + Miles - 12/9 - 2 hr :
 
 Natalie - 12/11 - 1 hr :
 - Fixed heatmap visual
+
+Natalie - 12/13 - 2 hr :
+- Fixed print formatting and heatmap titles
+- Fixed comments on Logistic_Regression
